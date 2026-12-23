@@ -1,4 +1,4 @@
-const handler = () => {
+const handler = async () => {
     return 'Hello world';
 }
 

@@ -28,5 +28,5 @@ custom:
 
 functions:
   helloworld:
-    handler: helloworld.handler
+    handler: functions/helloworld.handler
     

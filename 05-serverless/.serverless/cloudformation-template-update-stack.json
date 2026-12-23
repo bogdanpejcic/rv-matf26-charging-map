@@ -162,9 +162,9 @@
           "S3Bucket": {
             "Ref": "ServerlessDeploymentBucket"
           },
-          "S3Key": "serverless/hello-world/local/1795032320680-2026-11-18T20:05:20.680Z/hello-world.zip"
+          "S3Key": "serverless/hello-world/local/1796233477307-2026-12-02T17:44:37.307Z/hello-world.zip"
         },
-        "Handler": "helloworld.handler",
+        "Handler": "functions/helloworld.handler",
         "Runtime": "nodejs20.x",
         "FunctionName": "hello-world-local-helloworld",
         "MemorySize": 1024,
@@ -180,14 +180,14 @@
         "HelloworldLogGroup"
       ]
     },
-    "HelloworldLambdaVersionKPXK42gPWOU5EzaK2UU4o3O0khtaQRfkeLzRaWFs": {
+    "HelloworldLambdaVersiontagCgWfoL2LicxAbdmoco1iR1lKtQO62B3d37oYBRK8": {
       "Type": "AWS::Lambda::Version",
       "DeletionPolicy": "Retain",
       "Properties": {
         "FunctionName": {
           "Ref": "HelloworldLambdaFunction"
         },
-        "CodeSha256": "l0Zu3Cu+loY06x1vcswiH7v8q2yTVUlsw5Ht+xMhl0g="
+        "CodeSha256": "O8iGRB8yUWDLElpbJwnV7SkXNVXBv6/vmqNcjVzxvPc="
       }
     }
   },
@@ -203,7 +203,7 @@
     "HelloworldLambdaFunctionQualifiedArn": {
       "Description": "Current Lambda function version",
       "Value": {
-        "Ref": "HelloworldLambdaVersionKPXK42gPWOU5EzaK2UU4o3O0khtaQRfkeLzRaWFs"
+        "Ref": "HelloworldLambdaVersiontagCgWfoL2LicxAbdmoco1iR1lKtQO62B3d37oYBRK8"
       },
       "Export": {
         "Name": "sls-hello-world-local-HelloworldLambdaFunctionQualifiedArn"
