@@ -28,8 +28,7 @@ istom okruženju koje je korišćeno na vežbama. Pravi AWS nalog nije potreban.
 ├── web/          web stranica (HTML, CSS, JavaScript)
 ├── serverless.yml       opis svega što se deployuje: Lambde, tabela, bucket, dozvole
 ├── docker-compose.yml   MiniStack (localhost:4566) i StackDeck (localhost:4577)
-├── package.json         Serverless Framework i npm skripte
-└── .env.example         šablon za .env sa vašim OCM API ključem
+└── package.json         Serverless Framework i npm skripte
 ```
 
 Okruženje (`bin/`, `docker-compose.yml`, `package.json`) je spremno. U `serverless.yml`, `functions/`,
@@ -70,10 +69,10 @@ Node.js, npm, Python, AWS CLI i AWS nalog **ne trebaju**: sve radi u kontejnerim
 
    1. Registrujte se na https://openchargemap.org (gore desno *Sign In*).
    2. *My Profile* → *My Apps* → *Register an application*, i kopirajte ključ.
-   3. Napravite `.env` iz šablona i upišite ključ umesto `your-key-here`:
+   3. Napravite lokalni fajl `.env` i u njega upišite sledeći red, zamenivši `your-key-here` svojim ključem:
 
       ```sh
-      cp .env.example .env
+      OCM_API_KEY=your-key-here
       ```
 
    `.env` je u `.gitignore`: **ključ nikad ne ide u git**, niti u kod.

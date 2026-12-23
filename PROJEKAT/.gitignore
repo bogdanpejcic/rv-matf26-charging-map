@@ -1,6 +1,7 @@
 node_modules/
 .serverless/
 .env
+.env.example
 
 resenje/
 VODIC.md
