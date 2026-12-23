@@ -1,0 +1,75 @@
+service: ev-chargers
+
+frameworkVersion: "3"
+
+useDotenv: true
+
+provider:
+  name: aws
+  runtime: python3.11
+  region: us-east-1
+  stage: local
+  environment:
+    TABLE_NAME: chargers-${sls:stage}
+
+  # TODO: CORS, so the page in the S3 bucket may read the API's answers (see lesson 07):
+  #   httpApi:
+  #     cors: ...
+
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action:
+            - dynamodb:BatchWriteItem
+            - dynamodb:Query
+          Resource:
+            - !GetAtt ChargersTable.Arn
+            - !Join ["/", [!GetAtt ChargersTable.Arn, "index", "*"]]
+
+package:
+  patterns:
+    - "!**"
+    - "functions/**"
+
+plugins:
+  - serverless-localstack
+
+custom:
+  localstack:
+    stages:
+      - local
+    host: http://localhost
+    edgePort: 4566
+
+# TODO: scheduled sync and GET /chargers
+functions:
+  sync_chargers:
+    handler: functions/sync_chargers.handler
+    timeout: 30
+    environment:
+      OCM_API_KEY: ${env:OCM_API_KEY}
+
+# TODO: S3 static website and bucket policy
+resources:
+  Resources:
+    ChargersTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        TableName: chargers-${sls:stage}
+        AttributeDefinitions:
+          - AttributeName: chargerId
+            AttributeType: S
+          - AttributeName: town
+            AttributeType: S
+        KeySchema:
+          - AttributeName: chargerId
+            KeyType: HASH
+        GlobalSecondaryIndexes:
+          - IndexName: town-index
+            KeySchema:
+              - AttributeName: town
+                KeyType: HASH
+            Projection:
+              ProjectionType: ALL
+        BillingMode: PAY_PER_REQUEST
