@@ -49,6 +49,17 @@ functions:
     timeout: 30
     environment:
       OCM_API_KEY: ${env:OCM_API_KEY}
+    events:
+      - schedule: rate(5 minutes)
+    # pravi se event bridge
+    # pravi se target
+    # pravi se dozvola, sve to u pozadini
+  get_chargers:
+    handler: functions/get_chargers.handler
+    events:
+      - httpApi:
+          path: /chargers
+          method: GET
 
 # TODO: S3 static website and bucket policy
 resources:

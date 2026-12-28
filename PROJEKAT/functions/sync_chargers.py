@@ -56,7 +56,7 @@ def to_item(charger):
         if value not in (None, "")
     }
 
-
+#od svih punjaca uzima jedan, pretvara u item, smesta u listu
 def handler(event, context):
     """Preuzimamo punjace i upisujemo ih u DynamoDB."""
     items = [to_item(charger) for charger in fetch_chargers()]
@@ -67,3 +67,7 @@ def handler(event, context):
 
     print(f"Written {len(items)} chargers")
     return {"written": len(items)}
+
+
+#sta se desi ako obrisemo charger pa pozovemo sync? vratice se posle sync
+# sta se desi ako dodamo ch pa sync? ostaje (nece ga obrisati sync)
