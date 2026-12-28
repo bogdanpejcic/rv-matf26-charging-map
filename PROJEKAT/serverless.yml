@@ -2,6 +2,7 @@ service: ev-chargers
 
 frameworkVersion: "3"
 
+# Reads .env, so ${env:OCM_API_KEY} gets your key without it being in this file.
 useDotenv: true
 
 provider:
@@ -9,13 +10,24 @@ provider:
   runtime: python3.11
   region: us-east-1
   stage: local
+  # TODO: environment variables every Lambda gets, for example the table name:
   environment:
     TABLE_NAME: chargers-${sls:stage}
 
   # TODO: CORS, so the page in the S3 bucket may read the API's answers (see lesson 07):
   #   httpApi:
   #     cors: ...
+  httpApi:
+    cors:
+      allowedOrigins:
+        - http://ev-chargers-web-${sls:stage}.s3-website.localhost:4566
+      allowedMethods:
+        - GET
 
+  # What the Lambdas may do with the table (IAM): only the operations the code uses, only on our table.
+  # A Query on a GSI needs the index's own ARN too, hence the second Resource.
+  # TODO: uncomment once ChargersTable exists in resources below: until then the deploy fails,
+  #       because !GetAtt points at a resource that isn't there.
   iam:
     role:
       statements:
@@ -27,6 +39,7 @@ provider:
             - !GetAtt ChargersTable.Arn
             - !Join ["/", [!GetAtt ChargersTable.Arn, "index", "*"]]
 
+# Only the Python code goes into the Lambdas' zip.
 package:
   patterns:
     - "!**"
@@ -43,6 +56,9 @@ custom:
     edgePort: 4566
 
 # TODO: scheduled sync and GET /chargers
+# TODO: the Lambdas.
+#   - syncChargers: functions/sync_chargers.handler, started by a schedule (and it needs the OCM key)
+#   - getChargers:  functions/get_chargers.handler, started by GET /chargers
 functions:
   sync_chargers:
     handler: functions/sync_chargers.handler
@@ -54,6 +70,7 @@ functions:
     # pravi se event bridge
     # pravi se target
     # pravi se dozvola, sve to u pozadini
+
   get_chargers:
     handler: functions/get_chargers.handler
     events:
@@ -61,21 +78,29 @@ functions:
           path: /chargers
           method: GET
 
+
 # TODO: S3 static website and bucket policy
+# TODO: the AWS resources, as CloudFormation.
+#   - the DynamoDB table for the chargers, with a GSI for searching by town
+#   - an S3 bucket set up as a static website, and a bucket policy that lets anyone read its files
+
 resources:
   Resources:
     ChargersTable:
       Type: AWS::DynamoDB::Table
       Properties:
         TableName: chargers-${sls:stage}
+
         AttributeDefinitions:
           - AttributeName: chargerId
             AttributeType: S
           - AttributeName: town
             AttributeType: S
+
         KeySchema:
           - AttributeName: chargerId
             KeyType: HASH
+
         GlobalSecondaryIndexes:
           - IndexName: town-index
             KeySchema:
@@ -83,4 +108,33 @@ resources:
                 KeyType: HASH
             Projection:
               ProjectionType: ALL
+
         BillingMode: PAY_PER_REQUEST
+
+    #dodajemo deo za web backet i njegov policy
+    WebBucket:
+      Type: AWS::S3::Bucket
+      Properties:
+        BucketName: ev-chargers-web-${sls:stage}
+        WebsiteConfiguration:
+          IndexDocument: index.html
+        PublicAccessBlockConfiguration:
+          BlockPublicAcls: true
+          IgnorePublicAcls: true
+          RestrictPublicBuckets: false
+          BlockPublicPolicy: false
+
+    WebBucketPolicy:
+      Type: AWS::S3::BucketPolicy
+      Properties:
+        Bucket: !Ref WebBucket
+        PolicyDocument:
+          Version: "2012-10-17"
+          Statement:
+            - Effect: Allow
+              Principal: "*"
+              Action: s3:GetObject
+              Resource: !Join
+                - ""
+                - - !GetAtt WebBucket.Arn
+                  - "/*"

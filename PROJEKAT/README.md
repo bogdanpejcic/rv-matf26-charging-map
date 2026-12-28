@@ -69,9 +69,9 @@ Node.js, npm, Python, AWS CLI i AWS nalog **ne trebaju**: sve radi u kontejnerim
 
    1. Registrujte se na https://openchargemap.org (gore desno *Sign In*).
    2. *My Profile* → *My Apps* → *Register an application*, i kopirajte ključ.
-   3. Napravite lokalni fajl `.env` i u njega upišite sledeći red, zamenivši `your-key-here` svojim ključem:
+   3. U lokalni fajl `.env` upišite sledeći red, sa svojim ključem umesto `your-key-here`:
 
-      ```sh
+      ```dotenv
       OCM_API_KEY=your-key-here
       ```
 
@@ -91,11 +91,16 @@ Node.js, npm, Python, AWS CLI i AWS nalog **ne trebaju**: sve radi u kontejnerim
    ./bin/npm run deploy
    ```
 
-   Dok je `serverless.yml` skoro prazan, ovo napravi samo prazan stack. Kako budete dodavali tabelu, Lambde
-   i bucket, isti deploy ih pravi.
+6. **Napunite tabelu i postavite stranicu:**
 
-6. **Stranica:** dok `npm run upload` ne bude napravljen, otvorite `web/index.html` direktno iz foldera
-   (dupli klik). Mapa i pretraga se vide, ali pretraga samo ispiše `TODO`.
+   ```sh
+   ./bin/npm run invoke -- sync_chargers
+   ./bin/npm run upload
+   ./bin/npm run url
+   ```
+
+   U adresi koju ispiše `upload` zamenite `<API URL from npm run url>` adresom iz reda `GET`, bez reči
+   `GET` i završnog `/chargers`. Otvorite stranicu u Chrome-u ili Firefox-u i pretražite `Beograd`.
 
 ## Komande
 
